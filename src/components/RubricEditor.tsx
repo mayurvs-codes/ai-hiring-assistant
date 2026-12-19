@@ -8,6 +8,7 @@ import {
 } from "@/lib/rubric/edit";
 import type { Rubric } from "@/lib/schemas";
 import { CriterionRow } from "./CriterionRow";
+import { Icon } from "./Icons";
 
 interface Props {
   rubric: Rubric;
@@ -25,7 +26,7 @@ export function RubricEditor({ rubric, onChange, onConfirm, confirmed }: Props) 
       <label className="block text-sm font-medium">
         Role title
         <input
-          className="mt-1 w-full rounded border border-zinc-300 bg-transparent px-2 py-1 dark:border-zinc-700"
+          className="field mt-1"
           value={rubric.roleTitle}
           onChange={(e) => onChange({ ...rubric, roleTitle: e.target.value })}
         />
@@ -41,28 +42,32 @@ export function RubricEditor({ rubric, onChange, onConfirm, confirmed }: Props) 
           />
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={() => onChange(addCriterion(rubric, NEW_CRITERION))}
-        className="text-sm font-medium underline"
-      >
-        + Add criterion
-      </button>
       {problems.length > 0 && (
-        <ul role="alert" className="text-sm text-red-600">
+        <ul role="alert" className="callout callout-bad space-y-0.5">
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
       )}
-      <button
-        type="button"
-        onClick={onConfirm}
-        disabled={problems.length > 0}
-        className="rounded-full bg-foreground px-5 py-2 text-background disabled:opacity-40"
-      >
-        {confirmed ? "Rubric confirmed ✓" : "Confirm rubric"}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+        <button
+          type="button"
+          onClick={() => onChange(addCriterion(rubric, NEW_CRITERION))}
+          className="btn btn-secondary btn-sm"
+        >
+          <Icon name="plus" />
+          Add criterion
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={problems.length > 0}
+          className="btn btn-primary"
+        >
+          {confirmed && <Icon name="check" />}
+          {confirmed ? "Rubric confirmed" : "Confirm rubric"}
+        </button>
+      </div>
     </section>
   );
 }

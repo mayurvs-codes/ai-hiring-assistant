@@ -10,16 +10,16 @@ interface Props {
 
 export function CompareTable({ rubric, candidates, nameOf }: Props) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <div className="overflow-x-auto card">
       <table className="w-full min-w-[480px] text-left text-sm">
         <caption className="px-4 py-2 text-left font-medium">Side-by-side comparison</caption>
         <thead>
-          <tr className="border-b border-zinc-200 dark:border-zinc-800">
+          <tr className="border-b border-line">
             <th scope="col" className="px-4 py-2 font-medium">Criterion</th>
             {candidates.map((c) => (
               <th key={c.profile.id} scope="col" className="px-4 py-2 font-medium">
                 {nameOf(c)}
-                <span className="block text-xs font-normal text-zinc-500">
+                <span className="block text-xs font-normal text-muted">
                   #{c.rank} · {c.result.totalScore.toFixed(1)}
                 </span>
               </th>
@@ -28,10 +28,10 @@ export function CompareTable({ rubric, candidates, nameOf }: Props) {
         </thead>
         <tbody>
           {rubric.criteria.map((criterion) => (
-            <tr key={criterion.id} className="border-b border-zinc-100 last:border-0 dark:border-zinc-900">
+            <tr key={criterion.id} className="border-b border-line last:border-0">
               <th scope="row" className="px-4 py-2 font-normal">
                 {criterion.name}
-                {criterion.mustHave && <span className="ml-1 text-xs text-zinc-500">(must-have)</span>}
+                {criterion.mustHave && <span className="ml-1 text-xs text-muted">(must-have)</span>}
               </th>
               {candidates.map((c) => {
                 const rating = c.result.scores.find((s) => s.criterionId === criterion.id)?.rating ?? 0;
@@ -42,7 +42,7 @@ export function CompareTable({ rubric, candidates, nameOf }: Props) {
                 return (
                   <td key={c.profile.id} className="px-4 py-2">
                     <span className="tabular-nums">{effective}</span>{" "}
-                    <span className="text-xs text-zinc-500">{RATING_LABELS[effective]}</span>
+                    <span className="text-xs text-muted">{RATING_LABELS[effective]}</span>
                   </td>
                 );
               })}

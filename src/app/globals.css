@@ -1,26 +1,224 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7fb;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --muted: #64748b;
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --accent-soft: #e6f6f3;
+  /* Solid fills carrying white text. Darker than --accent so contrast stays above 4.5:1. */
+  --fill: #0f766e;
+  --fill-strong: #115e59;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #070b14;
+    --foreground: #e6e9f2;
+    --surface: #0f1524;
+    --surface-muted: #151c2e;
+    --border: #1e2840;
+    --muted: #94a3b8;
+    --accent: #2dd4bf;
+    --accent-strong: #5eead4;
+    --accent-soft: #0e2a2d;
+    --fill: #0f766e;
+    --fill-strong: #115e59;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--border);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(18px, -14px) scale(1.06);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@layer components {
+  /* A panel replays this whenever it goes from hidden to shown. */
+  .panel-enter {
+    animation: rise-in 0.4s ease-out both;
+  }
+  .tab-underline {
+    transform-origin: left;
+    animation: grow-x 0.3s ease-out both;
+  }
+  .pop-in {
+    animation: pop 0.35s ease-out both;
+  }
+  .blob {
+    animation: float 9s ease-in-out infinite;
+  }
+
+  /* Lists whose children fade up one after another. */
+  .stagger > * {
+    animation: rise-in 0.45s ease-out both;
+  }
+  .stagger > *:nth-child(2) { animation-delay: 60ms; }
+  .stagger > *:nth-child(3) { animation-delay: 120ms; }
+  .stagger > *:nth-child(4) { animation-delay: 180ms; }
+  .stagger > *:nth-child(5) { animation-delay: 240ms; }
+  .stagger > *:nth-child(6) { animation-delay: 300ms; }
+  .stagger > *:nth-child(7) { animation-delay: 360ms; }
+  .stagger > *:nth-child(n + 8) { animation-delay: 420ms; }
+
+  .lift {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-md;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-sm;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
+      disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    @apply bg-fill text-white shadow-sm hover:bg-fill-strong hover:shadow-md;
+  }
+  .btn-secondary {
+    @apply border border-line bg-surface text-foreground hover:bg-surface-muted;
+  }
+  .btn-sm {
+    @apply px-3.5 py-1.5;
+  }
+  .btn-link {
+    @apply text-sm font-medium text-accent underline-offset-4 hover:underline disabled:opacity-40;
+  }
+  .btn-icon {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted transition
+      hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent;
+  }
+  .btn-icon-danger {
+    @apply hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400;
+  }
+  .btn-danger {
+    @apply text-sm font-medium text-red-600 hover:underline disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm
+      placeholder:text-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/30;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .chip-bad {
+    @apply bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200;
+  }
+  .chip-info {
+    @apply bg-accent-soft text-accent-strong;
+  }
+  .chip-warn {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+  }
+
+  .callout {
+    @apply rounded-xl px-4 py-3 text-sm;
+  }
+  .callout-warn {
+    @apply bg-amber-50 text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-900;
+  }
+  .callout-info {
+    @apply bg-accent-soft text-accent-strong ring-1 ring-accent/20;
+  }
+  .callout-bad {
+    @apply bg-red-50 text-red-800 ring-1 ring-red-200 dark:bg-red-950/50 dark:text-red-200 dark:ring-red-900;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Native controls (sliders, scrollbars) follow the active light or dark theme. */
+:root {
+  color-scheme: light dark;
+}
+
+/* Native controls take the brand color instead of the browser default blue. */
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--fill);
+}
+
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
 }

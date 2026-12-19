@@ -28,7 +28,7 @@ function withOverride(all: Overrides, candidateId: string, criterionId: string, 
 function Notices({ result }: { result: AnalysisResult }) {
   if (result.skipped.length === 0 && result.failed.length === 0) return null;
   return (
-    <details className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+    <details className="callout callout-warn">
       <summary className="cursor-pointer font-medium">
         {result.skipped.length + result.failed.length} file(s) were not ranked
       </summary>
@@ -83,30 +83,39 @@ export function Shortlist({ result, rubric }: Props) {
   return (
     <div className="space-y-4">
       {result.mock && (
-        <p className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
+        <p className="callout callout-warn">
           Demo mode: scores come from a simple keyword matcher, not an AI model. Add a Gemini or Anthropic API key for real analysis.
         </p>
       )}
       {result.blind && (
-        <p className="flex flex-wrap items-center gap-3 rounded bg-blue-50 px-3 py-2 text-sm text-blue-900">
+        <p className="callout callout-info flex flex-wrap items-center gap-3">
           Blind mode: names and contact details were hidden from scoring.
-          <button type="button" onClick={() => setReveal(!reveal)} className="underline">
+          <button type="button" onClick={() => setReveal(!reveal)} className="btn-link">
             {reveal ? "Hide names again" : "Reveal names"}
           </button>
         </p>
       )}
-      <p className="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite">
-        {ranked.length} ranked · {eligible} meet every must-have · {ranked.length - eligible} missing a must-have ·{" "}
-        {shortlisted} shortlisted
-      </p>
-      <div role="group" aria-label="Filter candidates" className="flex gap-2 text-sm">
+      <dl aria-live="polite" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: "Ranked", value: ranked.length, tone: "" },
+          { label: "Meet every must-have", value: eligible, tone: "text-emerald-600" },
+          { label: "Missing a must-have", value: ranked.length - eligible, tone: ranked.length - eligible > 0 ? "text-red-600" : "" },
+          { label: "Shortlisted", value: shortlisted, tone: "text-accent" },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-xl bg-surface-muted px-4 py-3">
+            <dd className={`text-2xl font-semibold tabular-nums ${stat.tone}`}>{stat.value}</dd>
+            <dt className="text-xs text-muted">{stat.label}</dt>
+          </div>
+        ))}
+      </dl>
+      <div role="group" aria-label="Filter candidates" className="flex flex-wrap gap-2 pt-1 text-sm">
         {(["all", "shortlisted", "rejected"] as const).map((f) => (
           <button
             key={f}
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`rounded-full border px-3 py-1 capitalize ${filter === f ? "bg-foreground text-background" : ""}`}
+            className={`btn btn-sm capitalize ${filter === f ? "btn-primary" : "btn-secondary"}`}
           >
             {f}
           </button>
@@ -116,9 +125,9 @@ export function Shortlist({ result, rubric }: Props) {
       {comparing.length >= 2 && <CompareTable rubric={rubric} candidates={comparing} nameOf={nameOf} />}
 
       {visible.length === 0 ? (
-        <p className="text-sm text-zinc-500">Nothing here yet. Use Shortlist or Reject on a candidate.</p>
+        <p className="text-sm text-muted">Nothing here yet. Use Shortlist or Reject on a candidate.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="stagger space-y-3">
           {visible.map((candidate) => (
             <CandidateCard
               key={candidate.profile.id}

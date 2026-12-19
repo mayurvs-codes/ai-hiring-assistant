@@ -5,6 +5,7 @@ import { AnalysisError, runAnalysis, type AnalysisResult } from "@/lib/client/an
 import { addFiles, MAX_FILES } from "@/lib/client/files";
 import { loadSampleResumes } from "@/lib/client/samples";
 import type { Rubric } from "@/lib/schemas";
+import { Icon } from "./Icons";
 
 interface Props {
   rubric: Rubric;
@@ -85,16 +86,19 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
           setDragging(false);
           add([...e.dataTransfer.files]);
         }}
-        className={`rounded-lg border-2 border-dashed p-6 text-center ${
-          dragging ? "border-foreground bg-zinc-100 dark:bg-zinc-900" : "border-zinc-300 dark:border-zinc-700"
+        className={`rounded-2xl border-2 border-dashed p-8 text-center transition ${
+          dragging ? "border-accent bg-accent-soft" : "border-line bg-surface-muted"
         }`}
       >
-        <p className="text-sm">Drop PDF or DOCX resumes here, or</p>
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+          <Icon name="upload" className="h-6 w-6" />
+        </span>
+        <p className="mt-2 text-sm font-medium">Drop PDF or DOCX resumes here, or</p>
         <div className="mt-3 flex flex-wrap justify-center gap-4">
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full border px-4 py-1.5 text-sm">
+          <button type="button" onClick={() => inputRef.current?.click()} className="btn btn-secondary btn-sm">
             Choose files
           </button>
-          <button type="button" onClick={useSamples} disabled={running} className="text-sm underline">
+          <button type="button" onClick={useSamples} disabled={running} className="btn-link">
             Use sample resumes
           </button>
         </div>
@@ -110,11 +114,11 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
             e.target.value = "";
           }}
         />
-        <p className="mt-2 text-xs text-zinc-500">Up to {MAX_FILES} files per batch.</p>
+        <p className="mt-2 text-xs text-muted">Up to {MAX_FILES} files per batch.</p>
       </div>
 
       {notices.length > 0 && (
-        <ul className="text-sm text-amber-700" role="status">
+        <ul className="callout callout-warn space-y-0.5" role="status">
           {notices.map((n) => (
             <li key={n}>{n}</li>
           ))}
@@ -122,19 +126,25 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
       )}
 
       {files.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-sm font-medium">{files.length} resume{files.length === 1 ? "" : "s"} ready</p>
-          <ul className="max-h-40 space-y-1 overflow-y-auto text-sm">
+        <div className="overflow-hidden rounded-xl border border-line">
+          <p className="border-b border-line bg-surface-muted px-4 py-2.5 text-sm font-medium">
+            {files.length} resume{files.length === 1 ? "" : "s"} ready
+          </p>
+          <ul className="max-h-72 divide-y divide-line overflow-y-auto text-sm">
             {files.map((f) => (
-              <li key={`${f.name}:${f.size}`} className="flex items-center justify-between gap-3">
-                <span className="truncate">{f.name}</span>
+              <li key={`${f.name}:${f.size}`} className="flex items-center gap-3 px-4 py-2">
+                <span className="w-12 shrink-0 rounded-md bg-accent-soft py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-accent-strong">
+                  {f.name.split(".").pop()}
+                </span>
+                <span className="min-w-0 flex-1 truncate">{f.name}</span>
                 <button
                   type="button"
                   disabled={running}
                   onClick={() => onFilesChange(files.filter((x) => x !== f))}
-                  className="text-xs text-red-600 disabled:opacity-40"
+                  aria-label={`Remove ${f.name}`}
+                  className="btn-icon btn-icon-danger h-8 w-8"
                 >
-                  Remove
+                  <Icon name="trash" />
                 </button>
               </li>
             ))}
@@ -142,21 +152,30 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
         </div>
       )}
 
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" checked={blind} disabled={running} onChange={(e) => setBlind(e.target.checked)} className="mt-1" />
+      <label
+        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm transition ${
+          blind ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-muted"
+        }`}
+      >
+        <input type="checkbox" checked={blind} disabled={running} onChange={(e) => setBlind(e.target.checked)} className="mt-0.5" />
         <span>
-          <strong>Blind mode</strong>: hide names, contact details and demographic lines from the scorer.
+          <strong className="font-semibold">Blind mode</strong>
+          <span className="mt-0.5 block text-muted">Hide names, contact details and demographic lines from the scorer.</span>
         </span>
       </label>
 
-      <button
-        type="button"
-        onClick={analyze}
-        disabled={running || files.length === 0}
-        className="rounded-full bg-foreground px-5 py-2 text-background disabled:opacity-40"
-      >
-        {running ? "Analysing…" : "Analyse resumes"}
-      </button>
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5">
+        {files.length === 0 && <p className="mr-auto text-sm text-muted">Add at least one resume to continue.</p>}
+        <button
+          type="button"
+          onClick={analyze}
+          disabled={running || files.length === 0}
+          className="btn btn-primary"
+        >
+          {running ? "Analysing…" : "Analyse resumes"}
+          {!running && <Icon name="arrowRight" />}
+        </button>
+      </div>
 
       {running && (
         <div role="status" className="space-y-1 text-sm">
@@ -169,7 +188,7 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
             aria-valuemin={0}
             aria-valuemax={progress?.total ?? 100}
             aria-valuenow={progress?.done ?? 0}
-            className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+            className="h-2 overflow-hidden rounded-full bg-surface-muted"
           >
             <div
               className="h-full bg-emerald-500 transition-all"
@@ -180,7 +199,7 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="callout callout-bad">
           {error}
         </p>
       )}

@@ -58,18 +58,18 @@ export function RubricStep({ onConfirmed, onJobDescription }: Props) {
           value={jd}
           onChange={(e) => setJd(e.target.value)}
           placeholder="Paste the job description here"
-          className="w-full rounded border border-zinc-300 bg-transparent p-3 text-sm dark:border-zinc-700"
+          className="field"
         />
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={generate}
             disabled={loading}
-            className="rounded-full bg-foreground px-5 py-2 text-background disabled:opacity-40"
+            className="btn btn-primary"
           >
             {loading ? "Building rubric…" : "Build rubric"}
           </button>
-          <button type="button" onClick={() => setJd(SAMPLE_JOB_DESCRIPTION)} className="text-sm underline">
+          <button type="button" onClick={() => setJd(SAMPLE_JOB_DESCRIPTION)} className="btn-link">
             Use sample JD
           </button>
         </div>
@@ -82,7 +82,7 @@ export function RubricStep({ onConfirmed, onJobDescription }: Props) {
       {rubric && (
         <>
           {mock && (
-            <p className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
+            <p className="callout callout-warn">
               Demo mode: this rubric is a canned example, not generated from your text.
             </p>
           )}

@@ -16,7 +16,7 @@ interface Props {
 
 function EvidenceList({ score }: { score: CriterionScore | undefined }) {
   if (!score || score.evidence.length === 0) {
-    return <p className="text-xs text-zinc-500">No supporting quote in the resume.</p>;
+    return <p className="text-xs text-muted">No supporting quote in the resume.</p>;
   }
   return (
     <ul className="space-y-1">
@@ -28,7 +28,7 @@ function EvidenceList({ score }: { score: CriterionScore | undefined }) {
           >
             {e.verified ? "✓ " : "⚠ "}
           </span>
-          <q className={e.verified ? "" : "text-zinc-500 line-through"}>{e.quote}</q>
+          <q className={e.verified ? "" : "text-muted line-through"}>{e.quote}</q>
           {!e.verified && <span className="ml-2 text-xs text-amber-600">not found in resume, ignored</span>}
         </li>
       ))}
@@ -38,7 +38,7 @@ function EvidenceList({ score }: { score: CriterionScore | undefined }) {
 
 function RatingPicker({ criterion, current, onPick }: { criterion: string; current: number; onPick: (r: number) => void }) {
   return (
-    <div role="group" aria-label={`${criterion} rating`} className="inline-flex overflow-hidden rounded border border-zinc-300 dark:border-zinc-700">
+    <div role="group" aria-label={`${criterion} rating`} className="inline-flex overflow-hidden rounded-lg border border-line">
       {RATING_LABELS.map((label, rating) => (
         <button
           key={label}
@@ -48,7 +48,7 @@ function RatingPicker({ criterion, current, onPick }: { criterion: string; curre
           title={label}
           onClick={() => onPick(rating)}
           className={`px-2.5 py-1 text-xs ${
-            current === rating ? "bg-foreground text-background" : "hover:bg-zinc-100 dark:hover:bg-zinc-900"
+            current === rating ? "bg-fill text-white" : "hover:bg-surface-muted"
           }`}
         >
           {rating}
@@ -60,17 +60,17 @@ function RatingPicker({ criterion, current, onPick }: { criterion: string; curre
 
 export function CriterionBreakdown({ rubric, result, original, overrides, onOverride }: Props) {
   return (
-    <ul className="space-y-4">
+    <ul className="divide-y divide-line">
       {rubric.criteria.map((criterion) => {
         const score = result.scores.find((s) => s.criterionId === criterion.id);
         const aiScore = original.scores.find((s) => s.criterionId === criterion.id);
         const aiRating = aiScore ? effectiveRating(aiScore) : 0;
         const overridden = criterion.id in overrides;
         return (
-          <li key={criterion.id} className="space-y-1.5">
+          <li key={criterion.id} className="space-y-1.5 py-3.5 first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-medium">{criterion.name}</span>
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-muted">
                 weight {criterion.weight}
                 {criterion.mustHave && " · must-have"}
               </span>
@@ -87,7 +87,7 @@ export function CriterionBreakdown({ rubric, result, original, overrides, onOver
                 )}
               </span>
             </div>
-            {aiScore?.rationale && !overridden && <p className="text-xs text-zinc-500">{aiScore.rationale}</p>}
+            {aiScore?.rationale && !overridden && <p className="text-xs text-muted">{aiScore.rationale}</p>}
             {overridden && <p className="text-xs text-blue-600">Adjusted by you. AI rated {aiRating}.</p>}
             <EvidenceList score={aiScore} />
           </li>

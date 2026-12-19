@@ -1,6 +1,7 @@
 "use client";
 
 import type { Criterion } from "@/lib/schemas";
+import { Icon } from "./Icons";
 
 interface Props {
   criterion: Criterion;
@@ -11,35 +12,23 @@ interface Props {
 
 export function CriterionRow({ criterion, canRemove, onChange, onRemove }: Props) {
   return (
-    <li className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-      <div className="flex items-start gap-3">
-        <div className="flex-1 space-y-2">
-          <input
-            aria-label="Criterion name"
-            className="w-full rounded border border-zinc-300 bg-transparent px-2 py-1 font-medium dark:border-zinc-700"
-            value={criterion.name}
-            onChange={(e) => onChange({ name: e.target.value })}
-          />
-          <textarea
-            aria-label="Criterion description"
-            rows={2}
-            className="w-full rounded border border-zinc-300 bg-transparent px-2 py-1 text-sm dark:border-zinc-700"
-            value={criterion.description}
-            onChange={(e) => onChange({ description: e.target.value })}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={onRemove}
-          disabled={!canRemove}
-          className="text-sm text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Remove
-        </button>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-        <label className="flex flex-1 items-center gap-3">
-          <span className="w-24">Weight: {criterion.weight}</span>
+    <li className="card space-y-3 p-4 sm:p-5">
+      <input
+        aria-label="Criterion name"
+        className="field font-medium"
+        value={criterion.name}
+        onChange={(e) => onChange({ name: e.target.value })}
+      />
+      <textarea
+        aria-label="Criterion description"
+        rows={2}
+        className="field field-sizing-content min-h-[4.5rem] resize-none"
+        value={criterion.description}
+        onChange={(e) => onChange({ description: e.target.value })}
+      />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+        <label className="flex min-w-56 flex-1 items-center gap-3">
+          <span className="w-16 shrink-0 text-muted">Weight</span>
           <input
             type="range"
             min={0}
@@ -49,8 +38,15 @@ export function CriterionRow({ criterion, canRemove, onChange, onRemove }: Props
             onChange={(e) => onChange({ weight: Number(e.target.value) })}
             className="flex-1"
           />
+          <span className="w-8 shrink-0 rounded-md bg-surface-muted py-0.5 text-center font-semibold tabular-nums">
+            {criterion.weight}
+          </span>
         </label>
-        <label className="flex items-center gap-2">
+        <label
+          className={`flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 font-medium transition ${
+            criterion.mustHave ? "border-accent bg-accent-soft text-accent-strong" : "border-line text-muted hover:bg-surface-muted"
+          }`}
+        >
           <input
             type="checkbox"
             checked={criterion.mustHave}
@@ -58,6 +54,16 @@ export function CriterionRow({ criterion, canRemove, onChange, onRemove }: Props
           />
           Must-have
         </label>
+        <button
+          type="button"
+          onClick={onRemove}
+          disabled={!canRemove}
+          aria-label={`Remove ${criterion.name}`}
+          title={canRemove ? "Remove criterion" : "A rubric needs at least one criterion"}
+          className="btn-icon btn-icon-danger -mr-1 ml-auto"
+        >
+          <Icon name="trash" className="h-[18px] w-[18px]" />
+        </button>
       </div>
     </li>
   );
