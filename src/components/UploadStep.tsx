@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnalysisError, runAnalysis, type AnalysisResult } from "@/lib/client/analyze";
 import { addFiles, MAX_FILES } from "@/lib/client/files";
 import { loadSampleResumes } from "@/lib/client/samples";
@@ -26,6 +26,10 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Leaving this step (e.g. the rubric was edited) cancels any analysis still running.
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   function add(incoming: File[]) {
     const merged = addFiles(files, incoming);
@@ -47,13 +51,17 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
     setRunning(true);
     setError(null);
     setProgress(null);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const result = await runAnalysis({ files, rubric, blind, onProgress: setProgress });
-      onResult(result);
+      const result = await runAnalysis({ files, rubric, blind, onProgress: setProgress, signal: controller.signal });
+      if (!controller.signal.aborted) onResult(result);
     } catch (e) {
+      if (controller.signal.aborted) return;
       setError(e instanceof AnalysisError ? e.message : "Something went wrong. Please try again.");
     } finally {
-      setRunning(false);
+      if (!controller.signal.aborted) setRunning(false);
     }
   }
 

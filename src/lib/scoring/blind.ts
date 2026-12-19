@@ -19,16 +19,14 @@ const PHONE = /\+?\d[\d\s().-]{7,}\d/g;
 const DEMOGRAPHIC_LINE =
   /^[ \t]*(?:date of birth|dob|age|gender|sex|nationality|marital status|religion|pronouns?|photo)\b.*$/gim;
 
-function firstContentLineIndex(lines: readonly string[]): number {
-  return lines.findIndex((line) => line.trim().length > 0);
-}
+/** A name is only expected near the top, so only the first few non-empty lines are considered. */
+const NAME_SEARCH_LINES = 5;
+const NAME_LABEL = /^name\s*[:\-]\s*/i;
+/** Text after one of these separators is a title or credential, not part of the name. */
+const TRAILING_DETAIL = /\s*[,|\u00B7\u2013\u2014\u2022(].*$/;
 
-/** The first line, if it plausibly is a person's name (2-4 words, letters only, not a heading). */
-export function guessCandidateName(text: string): string | null {
-  const lines = text.split("\n");
-  const index = firstContentLineIndex(lines);
-  if (index === -1) return null;
-  const line = lines[index].trim();
+function nameFromLine(rawLine: string): string | null {
+  const line = rawLine.trim().replace(NAME_LABEL, "").replace(TRAILING_DETAIL, "").trim();
   const words = line.split(/\s+/);
   const looksLikeName =
     words.length >= 2 &&
@@ -39,17 +37,30 @@ export function guessCandidateName(text: string): string | null {
   return looksLikeName ? line : null;
 }
 
+/** The candidate's name, if one of the first few lines plausibly is it (2-4 words, letters only). */
+export function guessCandidateName(text: string): string | null {
+  const lines = text.split("\n").filter((l) => l.trim().length > 0);
+  for (const line of lines.slice(0, NAME_SEARCH_LINES)) {
+    const name = nameFromLine(line);
+    if (name !== null) return name;
+  }
+  return null;
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /**
  * Strip identity and demographic signals before the model sees the resume.
- * It reduces, but cannot guarantee removal of, every signal (e.g. a name inside free text).
+ * It reduces, but cannot guarantee removal of, every signal (e.g. a name written differently).
  */
 export function redactForBlindMode(text: string): string {
   const name = guessCandidateName(text);
-  const lines = text.split("\n");
-  if (name !== null) lines[firstContentLineIndex(lines)] = "[Candidate]";
+  const named =
+    name === null
+      ? text
+      : text.replace(new RegExp(escapeRegExp(name).replace(/\s+/g, "\\s+"), "gi"), "[Candidate]");
 
-  return lines
-    .join("\n")
+  return named
     .replace(DEMOGRAPHIC_LINE, "")
     .replace(EMAIL, "[email]")
     .replace(LINK, "[link]")

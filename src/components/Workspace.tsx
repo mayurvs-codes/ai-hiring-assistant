@@ -24,7 +24,10 @@ function Step({ number, title, children }: { number: number; title: string; chil
 export function Workspace() {
   const [rubric, setRubric] = useState<Rubric | null>(null);
   const [files, setFiles] = useState<File[]>([]);
-  const [result, setResult] = useState<AnalysisResult | null>(null);
+  // The result is stored with the rubric it was scored against, so a late or older result can
+  // never be ranked under a different rubric.
+  const [scored, setScored] = useState<{ result: AnalysisResult; rubric: Rubric } | null>(null);
+  const result = scored && scored.rubric === rubric ? scored.result : null;
   const [jobDescription, setJobDescription] = useState("");
 
   return (
@@ -34,14 +37,13 @@ export function Workspace() {
           onJobDescription={setJobDescription}
           onConfirmed={(confirmed) => {
             setRubric(confirmed);
-            // A result belongs to the rubric it was scored with, so editing the rubric clears it.
-            setResult(null);
+            setScored(null);
           }}
         />
       </Step>
       {rubric && (
         <Step number={2} title="Add resumes">
-          <UploadStep rubric={rubric} files={files} onFilesChange={setFiles} onResult={setResult} />
+          <UploadStep rubric={rubric} files={files} onFilesChange={setFiles} onResult={(r) => setScored({ result: r, rubric })} />
         </Step>
       )}
       {rubric && result && (

@@ -43,7 +43,39 @@ describe("redactForBlindMode", () => {
   });
 });
 
+describe("redactForBlindMode name handling", () => {
+  test("finds a name below a heading line", () => {
+    const out = redactForBlindMode("Resume\nJane Doe\nBuilt APIs for five years at Acme.");
+    expect(out).not.toContain("Jane Doe");
+  });
+
+  test("finds a name followed by a title or credential", () => {
+    expect(redactForBlindMode("Jane Doe, MBA\nBuilt APIs for five years.")).not.toContain("Jane");
+    expect(redactForBlindMode("Jane Doe | Software Engineer\nBuilt APIs for five years.")).not.toContain("Jane");
+  });
+
+  test("finds a name given on a Name: line", () => {
+    expect(redactForBlindMode("Name: Jane Doe\nBuilt APIs for five years.")).not.toContain("Jane Doe");
+  });
+
+  test("removes the name everywhere it appears", () => {
+    const text = "Jane Doe\nBuilt APIs.\n\nReferences\nAvailable on request from jane doe.";
+    expect(redactForBlindMode(text).toLowerCase()).not.toContain("jane doe");
+  });
+
+  test("keeps the rest of the text, including words that only look like a name", () => {
+    const out = redactForBlindMode("Jane Doe\nSenior Engineer at Acme Corp\nBuilt APIs.");
+    expect(out).toContain("Senior Engineer at Acme Corp");
+  });
+});
+
 describe("guessCandidateName", () => {
+  test("skips headings and strips trailing titles", () => {
+    expect(guessCandidateName("Curriculum Vitae\nJane Doe, MBA\nx")).toBe("Jane Doe");
+    expect(guessCandidateName("Jane Doe | Engineer")).toBe("Jane Doe");
+    expect(guessCandidateName("Name: Jane Doe")).toBe("Jane Doe");
+  });
+
   test("returns the first line when it looks like a name", () => {
     expect(guessCandidateName(resume)).toBe("Priya Nair");
   });
