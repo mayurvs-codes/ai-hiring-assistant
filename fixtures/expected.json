@@ -1,0 +1,103 @@
+{
+  "resumes": [
+    {
+      "id": "r01-strong-fullstack-ai",
+      "file": "01_priya_nair.pdf",
+      "format": "pdf",
+      "tier": "top",
+      "readable": true
+    },
+    {
+      "id": "r02-strong-python-ai",
+      "file": "02_marcus_oyelaran.pdf",
+      "format": "pdf",
+      "tier": "top",
+      "readable": true
+    },
+    {
+      "id": "r03-strong-docx",
+      "file": "03_elena_rossi.docx",
+      "format": "docx",
+      "tier": "top",
+      "readable": true
+    },
+    {
+      "id": "r04-no-llm-experience",
+      "file": "04_david_kim.pdf",
+      "format": "pdf",
+      "tier": "middle",
+      "readable": true
+    },
+    {
+      "id": "r05-junior-promising",
+      "file": "05_aisha_rahman.pdf",
+      "format": "pdf",
+      "tier": "middle",
+      "readable": true
+    },
+    {
+      "id": "r06-keyword-stuffed",
+      "file": "06_tom_baker.pdf",
+      "format": "pdf",
+      "tier": "bottom",
+      "readable": true
+    },
+    {
+      "id": "r07-career-changer",
+      "file": "07_sofia_alvarez.pdf",
+      "format": "pdf",
+      "tier": "middle",
+      "readable": true
+    },
+    {
+      "id": "r08-duplicate-of-01",
+      "file": "08_priya_nair_resume_final.pdf",
+      "format": "pdf",
+      "tier": "n/a",
+      "duplicateOf": "r01-strong-fullstack-ai",
+      "readable": true
+    },
+    {
+      "id": "r09-unreadable",
+      "file": "09_scanned_resume.pdf",
+      "format": "pdf-image-only",
+      "tier": "n/a",
+      "readable": false
+    },
+    {
+      "id": "r10-marketing-manager",
+      "file": "10_james_okafor.docx",
+      "format": "docx",
+      "tier": "bottom",
+      "readable": true
+    },
+    {
+      "id": "r11-mid-fullstack-light-ai",
+      "file": "11_hannah_weiss.pdf",
+      "format": "pdf",
+      "tier": "middle",
+      "readable": true
+    },
+    {
+      "id": "r12-overclaimed-expert",
+      "file": "12_ravi_shah.pdf",
+      "format": "pdf",
+      "tier": "bottom",
+      "readable": true
+    },
+    {
+      "id": "r13-strong-short",
+      "file": "13_lena_petrov.pdf",
+      "format": "pdf",
+      "tier": "top",
+      "readable": true
+    },
+    {
+      "id": "r14-data-scientist",
+      "file": "14_omar_haddad.pdf",
+      "format": "pdf",
+      "tier": "middle",
+      "readable": true
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+import { z } from "zod";
+
+export const platformSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  url: z.string().url(),
+  audience: z.string().min(1),
+  /** What kinds of roles the board suits. */
+  focus: z.array(z.string()).min(1),
+  /** "global" or lowercase region names such as "india" or "us". */
+  regions: z.array(z.string()).min(1),
+  remoteFriendly: z.boolean(),
+  /** True for boards that only list remote roles. */
+  remoteOnly: z.boolean(),
+  /** Rough cost model, always confirm current pricing with the board. */
+  cost: z.enum(["free", "freemium", "paid"]),
+});
+export type Platform = z.infer<typeof platformSchema>;
+
+/**
+ * Curated, hand-maintained list. The model may only pick from these ids, which is what
+ * keeps recommendations grounded instead of invented. Verify pricing before relying on it.
+ */
+export const PLATFORMS: readonly Platform[] = [
+  {
+    id: "linkedin",
+    name: "LinkedIn",
+    url: "https://www.linkedin.com/talent/post-a-job",
+    audience: "Largest professional network with broad reach across industries and seniority levels.",
+    focus: ["general", "tech", "finance", "enterprise"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: false,
+    cost: "freemium",
+  },
+  {
+    id: "indeed",
+    name: "Indeed",
+    url: "https://www.indeed.com/hire",
+    audience: "High-volume job search engine that draws candidates of every background.",
+    focus: ["general", "enterprise"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: false,
+    cost: "freemium",
+  },
+  {
+    id: "glassdoor",
+    name: "Glassdoor",
+    url: "https://www.glassdoor.com/employers",
+    audience: "Candidates who research employer reviews and salaries before they apply.",
+    focus: ["general", "enterprise", "tech"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: false,
+    cost: "paid",
+  },
+  {
+    id: "wellfound",
+    name: "Wellfound",
+    url: "https://wellfound.com/hire",
+    audience: "Startup-focused talent network for engineers, product and growth roles.",
+    focus: ["startups", "tech", "remote"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: false,
+    cost: "freemium",
+  },
+  {
+    id: "weworkremotely",
+    name: "We Work Remotely",
+    url: "https://weworkremotely.com/",
+    audience: "Remote-only job board with a large audience of developers and other remote workers.",
+    focus: ["remote", "tech", "startups"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: true,
+    cost: "paid",
+  },
+  {
+    id: "remoteok",
+    name: "Remote OK",
+    url: "https://remoteok.com/",
+    audience: "Remote-only job board popular with developers and designers.",
+    focus: ["remote", "tech", "design"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: true,
+    cost: "paid",
+  },
+  {
+    id: "hn-whos-hiring",
+    name: "Hacker News: Who is hiring?",
+    url: "https://news.ycombinator.com/",
+    audience: "Technical community with a monthly hiring thread; free to post as a comment.",
+    focus: ["tech", "startups", "remote"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: false,
+    cost: "free",
+  },
+  {
+    id: "naukri",
+    name: "Naukri",
+    url: "https://www.naukri.com/",
+    audience: "Large job portal used by candidates across India.",
+    focus: ["general", "tech", "enterprise"],
+    regions: ["india"],
+    remoteFriendly: false,
+    remoteOnly: false,
+    cost: "paid",
+  },
+  {
+    id: "dice",
+    name: "Dice",
+    url: "https://www.dice.com/",
+    audience: "Technology-focused job board used mainly by candidates in the United States.",
+    focus: ["tech", "enterprise"],
+    regions: ["us"],
+    remoteFriendly: true,
+    remoteOnly: false,
+    cost: "paid",
+  },
+  {
+    id: "upwork",
+    name: "Upwork",
+    url: "https://www.upwork.com/",
+    audience: "Freelance marketplace for contract engagements, useful for trial projects.",
+    focus: ["freelance", "tech", "design"],
+    regions: ["global"],
+    remoteFriendly: true,
+    remoteOnly: false,
+    cost: "freemium",
+  },
+];
