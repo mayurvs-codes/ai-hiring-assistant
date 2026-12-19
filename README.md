@@ -15,7 +15,13 @@ Click **Use sample JD**, then **Build rubric**, **Confirm rubric**, **Use sample
 
 ### Use the real model
 
-Copy `.env.example` to `.env.local` and set:
+Copy `.env.example` to `.env.local` and set one provider key. Google Gemini has a free tier:
+
+```
+GEMINI_API_KEY=your-key
+```
+
+or Anthropic:
 
 ```
 ANTHROPIC_API_KEY=your-key
@@ -25,8 +31,11 @@ The key is only read on the server and is never sent to the browser. Set `MOCK_M
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | empty | Enables live scoring |
-| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model used for all tasks |
+| `GEMINI_API_KEY` | empty | Enables live scoring with Gemini |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model used for all tasks |
+| `ANTHROPIC_API_KEY` | empty | Enables live scoring with Anthropic |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Anthropic model used for all tasks |
+| `LLM_PROVIDER` | auto | `anthropic` or `gemini`; only needed when both keys are set |
 | `MOCK_MODE` | `false` | Force the offline scorer |
 | `MAX_RESUMES_PER_BATCH` | `25` | Resumes per analysis |
 | `MAX_FILE_SIZE_MB` | `5` | Per-file upload limit |

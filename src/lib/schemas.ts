@@ -34,6 +34,10 @@ export const candidateProfileSchema = z.object({
     }),
   ),
   education: z.array(z.string()),
+  /** True when the resume was longer than the scorer reads, so late evidence may be missing. */
+  truncated: z.boolean().optional(),
+  /** Set when something about the resume needs a human look (e.g. text that tries to steer the scorer). */
+  reviewNote: z.string().optional(),
 });
 export type CandidateProfile = z.infer<typeof candidateProfileSchema>;
 

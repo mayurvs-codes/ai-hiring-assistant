@@ -50,10 +50,21 @@ function Insight({ result }: { result: CandidateResult }) {
   );
 }
 
-function DecisionButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function DecisionButton({
+  label,
+  who,
+  active,
+  onClick,
+}: {
+  label: string;
+  who: string;
+  active: boolean;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
+      aria-label={`${label} ${who}`}
       aria-pressed={active}
       onClick={onClick}
       className={`rounded-full border px-3 py-1 text-sm ${
@@ -86,7 +97,20 @@ export function CandidateCard(props: Props) {
             <h3 className="text-lg font-semibold">{name}</h3>
             {result.knockedOut && <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-800">Missing must-have</span>}
             {adjusted && <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-800">Adjusted by you</span>}
+            {profile.truncated && (
+              <span
+                className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-900"
+                title="This resume is longer than the scorer reads, so evidence near the end may be missing."
+              >
+                Long resume, partly read
+              </span>
+            )}
           </div>
+          {profile.reviewNote && (
+            <p role="note" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+              <strong>Check by hand:</strong> {profile.reviewNote}
+            </p>
+          )}
           {file && <p className="text-xs text-zinc-500">{file}</p>}
           <div className="flex items-center gap-3">
             <ScoreBar value={result.totalScore} label={`Score for ${name}`} tone={toneFor(result.totalScore, result.knockedOut)} />
@@ -100,11 +124,13 @@ export function CandidateCard(props: Props) {
           <div className="flex gap-2">
             <DecisionButton
               label="Shortlist"
+              who={name}
               active={decision === "shortlisted"}
               onClick={() => props.onDecision(decision === "shortlisted" ? undefined : "shortlisted")}
             />
             <DecisionButton
               label="Reject"
+              who={name}
               active={decision === "rejected"}
               onClick={() => props.onDecision(decision === "rejected" ? undefined : "rejected")}
             />
@@ -112,6 +138,7 @@ export function CandidateCard(props: Props) {
           <label className="flex items-center gap-1.5 text-xs">
             <input
               type="checkbox"
+              aria-label={`Compare ${name}`}
               checked={props.comparing}
               disabled={props.compareDisabled && !props.comparing}
               onChange={props.onToggleCompare}

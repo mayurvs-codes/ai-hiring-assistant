@@ -2,6 +2,7 @@ import { loadConfig } from "@/lib/env";
 import { createLlmClient } from "@/lib/llm";
 import { parseBatch } from "@/lib/parsing/batch";
 import type { UploadFile } from "@/lib/parsing/types";
+import { clientKey, createRateLimiter, tooManyRequests } from "@/lib/rate-limit";
 import { rubricSchema } from "@/lib/schemas";
 import { analyzeBatch, type ScoreCache } from "@/lib/scoring/analyze";
 import type { ScoredCandidate } from "@/lib/scoring/score";
@@ -47,8 +48,20 @@ function parseRubricField(value: FormDataEntryValue | null) {
 
 export const maxDuration = 300;
 
+/** A full batch is one request, so this is generous for people and tight for scripts. */
+const limiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
+
 export async function POST(request: Request) {
-  const config = loadConfig();
+  const limit = limiter.check(clientKey(request));
+  if (!limit.allowed) return tooManyRequests(limit);
+
+  let config: ReturnType<typeof loadConfig>;
+  try {
+    config = loadConfig();
+  } catch (error) {
+    console.error("invalid configuration", error instanceof Error ? error.name : "unknown error");
+    return jsonError("The server is not configured correctly.", 500);
+  }
   const maxBody = config.maxFileSizeBytes * config.maxResumesPerBatch + BODY_OVERHEAD_BYTES;
   if (Number(request.headers.get("content-length") ?? 0) > maxBody) {
     return jsonError("The upload is too large.", 413);
@@ -86,6 +99,7 @@ export async function POST(request: Request) {
         const parsed = await parseBatch(uploads, config);
         const output = await analyzeBatch(createLlmClient(config), rubric, parsed, {
           blind,
+          signal: request.signal,
           cache: scoreCache,
           onProgress: (progress) => controller.enqueue(sse("progress", progress)),
         });
@@ -103,6 +117,7 @@ export async function POST(request: Request) {
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
       Connection: "keep-alive",
     },
   });

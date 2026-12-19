@@ -3,6 +3,7 @@ import { generateStructured } from "../llm/structured";
 import type { LlmClient } from "../llm/types";
 import type { CandidateProfile, CandidateResult, CriterionScore, Rubric } from "../schemas";
 import { guessCandidateName, redactForBlindMode } from "./blind";
+import { looksLikePromptInjection } from "./injection";
 import { computeResult } from "./ranking";
 import { buildScorePrompt, SCORE_SYSTEM_PROMPT } from "./score-prompt";
 import { verifyEvidence } from "./verify";
@@ -56,6 +57,7 @@ export async function scoreCandidate(
 ): Promise<ScoredCandidate> {
   const shown = options.blind ? redactForBlindMode(input.text) : input.text;
   const sourceText = shown.slice(0, MAX_RESUME_CHARS);
+  const truncated = shown.length > MAX_RESUME_CHARS;
 
   const draft = await generateStructured(client, {
     task: "score",
@@ -82,6 +84,10 @@ export async function scoreCandidate(
       contentHash: input.contentHash,
       name: guessCandidateName(input.text),
       ...draft.profile,
+      ...(truncated ? { truncated } : {}),
+      ...(looksLikePromptInjection(input.text)
+        ? { reviewNote: "Contains text that tries to instruct the scorer. Check this resume by hand." }
+        : {}),
     },
     result: computeResult(candidateId, rubric, scores),
   };

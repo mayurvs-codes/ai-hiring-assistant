@@ -72,6 +72,31 @@ describe("parseResume", () => {
     expect(result.status).toBe("corrupt");
   });
 
+  test("rejects a file whose content does not match its extension", async () => {
+    const result = await parseResume(
+      { name: "renamed.pdf", data: load("03_elena_rossi.docx") },
+      limits,
+    );
+    expect(result.status).toBe("corrupt");
+  });
+
+  test("rejects a DOCX that claims to inflate far beyond the limit", async () => {
+    // Local header magic, then a central directory claiming 4 GB for one entry.
+    const entry = new Uint8Array(46);
+    const ev = new DataView(entry.buffer);
+    ev.setUint32(0, 0x02014b50, true);
+    ev.setUint32(24, 0xfffffff0, true);
+    const eocd = new Uint8Array(22);
+    const dv = new DataView(eocd.buffer);
+    dv.setUint32(0, 0x06054b50, true);
+    dv.setUint16(10, 1, true);
+    dv.setUint32(12, 46, true);
+    dv.setUint32(16, 4, true);
+    const data = Uint8Array.from([0x50, 0x4b, 0x03, 0x04, ...entry, ...eocd]);
+    const result = await parseResume({ name: "bomb.docx", data }, limits);
+    expect(result.status).toBe("too_large");
+  });
+
   test("skips parsing when validation fails", async () => {
     const result = await parseResume({ name: "x.txt", data: new Uint8Array([1, 2, 3]) }, limits);
     expect(result.status).toBe("unsupported");

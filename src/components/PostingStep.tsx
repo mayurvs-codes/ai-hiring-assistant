@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { postJson } from "@/lib/client/http";
 import { postingToMarkdown, postingToText } from "@/lib/posting/format";
 import type { Platform } from "@/lib/posting/platforms";
 import type { Posting } from "@/lib/schemas";
@@ -74,10 +75,14 @@ async function writeClipboard(text: string): Promise<boolean> {
 
 function CopyButtons({ posting }: { posting: Posting }) {
   const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
   async function copy(label: string, text: string) {
     const ok = await writeClipboard(text);
     setCopied(ok ? label : "Copy failed, select the text manually");
-    if (ok) setTimeout(() => setCopied(null), 2000);
+    if (timer.current) clearTimeout(timer.current);
+    if (ok) timer.current = setTimeout(() => setCopied(null), 2000);
   }
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -161,13 +166,8 @@ export function PostingStep({ jobDescription }: { jobDescription: string }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/posting", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jobDescription }),
-      });
-      const data = (await res.json()) as PostingResponse;
-      if (!res.ok || !data.posting) throw new Error(data.error ?? "Request failed.");
+      const data = await postJson<PostingResponse>("/api/posting", { jobDescription });
+      if (!data.posting) throw new Error("Something went wrong. Please try again.");
       setPosting(data.posting);
       setRecs(data.recommendations ?? []);
       setMock(Boolean(data.mock));

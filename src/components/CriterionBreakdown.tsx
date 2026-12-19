@@ -20,8 +20,8 @@ function EvidenceList({ score }: { score: CriterionScore | undefined }) {
   }
   return (
     <ul className="space-y-1">
-      {score.evidence.map((e) => (
-        <li key={e.quote} className="text-sm">
+      {score.evidence.map((e, i) => (
+        <li key={`${i}:${e.quote}`} className="text-sm">
           <span
             className={e.verified ? "text-emerald-600" : "text-amber-600"}
             title={e.verified ? "Found in the resume" : "Not found in the resume, so ignored"}
@@ -36,14 +36,15 @@ function EvidenceList({ score }: { score: CriterionScore | undefined }) {
   );
 }
 
-function RatingPicker({ current, onPick }: { current: number; onPick: (r: number) => void }) {
+function RatingPicker({ criterion, current, onPick }: { criterion: string; current: number; onPick: (r: number) => void }) {
   return (
-    <div role="group" aria-label="Rating" className="inline-flex overflow-hidden rounded border border-zinc-300 dark:border-zinc-700">
+    <div role="group" aria-label={`${criterion} rating`} className="inline-flex overflow-hidden rounded border border-zinc-300 dark:border-zinc-700">
       {RATING_LABELS.map((label, rating) => (
         <button
           key={label}
           type="button"
           aria-pressed={current === rating}
+          aria-label={`${criterion}: ${rating}, ${label}`}
           title={label}
           onClick={() => onPick(rating)}
           className={`px-2.5 py-1 text-xs ${
@@ -75,6 +76,7 @@ export function CriterionBreakdown({ rubric, result, original, overrides, onOver
               </span>
               <span className="ml-auto flex items-center gap-2">
                 <RatingPicker
+                  criterion={criterion.name}
                   current={score ? effectiveRating(score) : 0}
                   onPick={(rating) => onOverride(criterion.id, rating === aiRating ? null : rating)}
                 />

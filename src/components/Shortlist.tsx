@@ -33,8 +33,8 @@ function Notices({ result }: { result: AnalysisResult }) {
         {result.skipped.length + result.failed.length} file(s) were not ranked
       </summary>
       <ul className="mt-2 space-y-1">
-        {[...result.skipped, ...result.failed].map((f) => (
-          <li key={f.fileName}>
+        {[...result.skipped, ...result.failed].map((f, i) => (
+          <li key={`${i}:${f.fileName}`}>
             <strong>{f.fileName}</strong>: {f.reason}
           </li>
         ))}
@@ -84,7 +84,7 @@ export function Shortlist({ result, rubric }: Props) {
     <div className="space-y-4">
       {result.mock && (
         <p className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
-          Demo mode: scores come from a simple keyword matcher, not an AI model. Add an API key for real analysis.
+          Demo mode: scores come from a simple keyword matcher, not an AI model. Add a Gemini or Anthropic API key for real analysis.
         </p>
       )}
       {result.blind && (
@@ -99,12 +99,12 @@ export function Shortlist({ result, rubric }: Props) {
         {ranked.length} ranked · {eligible} meet every must-have · {ranked.length - eligible} missing a must-have ·{" "}
         {shortlisted} shortlisted
       </p>
-      <div role="tablist" aria-label="Filter candidates" className="flex gap-2 text-sm">
+      <div role="group" aria-label="Filter candidates" className="flex gap-2 text-sm">
         {(["all", "shortlisted", "rejected"] as const).map((f) => (
           <button
             key={f}
-            role="tab"
-            aria-selected={filter === f}
+            type="button"
+            aria-pressed={filter === f}
             onClick={() => setFilter(f)}
             className={`rounded-full border px-3 py-1 capitalize ${filter === f ? "bg-foreground text-background" : ""}`}
           >

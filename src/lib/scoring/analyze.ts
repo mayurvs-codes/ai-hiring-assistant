@@ -21,6 +21,8 @@ export interface AnalyzeOptions {
   readonly blind: boolean;
   readonly concurrency?: number;
   readonly cache?: ScoreCache;
+  /** When aborted, remaining resumes are not sent to the model. */
+  readonly signal?: AbortSignal;
   readonly onProgress?: (progress: AnalysisProgress) => void;
 }
 
@@ -74,6 +76,10 @@ export async function analyzeBatch(
     async (file): Promise<Attempt> => {
       const cacheKey = keyPrefix + file.contentHash;
       let outcome: Attempt;
+      if (options.signal?.aborted) {
+        done += 1;
+        return { ok: false, fileName: file.fileName, reason: "Cancelled." };
+      }
       const cached = options.cache?.get(cacheKey);
       if (cached) {
         outcome = { ok: true, scored: { ...cached, profile: { ...cached.profile, fileName: file.fileName } } };

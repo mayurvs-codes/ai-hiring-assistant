@@ -1,5 +1,6 @@
 "use client";
 
+import { postJson } from "@/lib/client/http";
 import { useState } from "react";
 import { SAMPLE_JOB_DESCRIPTION } from "@/lib/sample-jd";
 import type { Rubric } from "@/lib/schemas";
@@ -33,13 +34,8 @@ export function RubricStep({ onConfirmed, onJobDescription }: Props) {
     setRubric(null);
     onConfirmed?.(null);
     try {
-      const res = await fetch("/api/rubric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jobDescription: jd }),
-      });
-      const data = (await res.json()) as RubricResponse;
-      if (!res.ok || !data.rubric) throw new Error(data.error ?? "Request failed.");
+      const data = await postJson<RubricResponse>("/api/rubric", { jobDescription: jd });
+      if (!data.rubric) throw new Error("Something went wrong. Please try again.");
       setRubric(data.rubric);
       setMock(Boolean(data.mock));
       onJobDescription?.(jd);

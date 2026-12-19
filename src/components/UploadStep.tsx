@@ -31,8 +31,15 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
   // Leaving this step (e.g. the rubric was edited) cancels any analysis still running.
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // Always merge into the latest list, even if files changed while samples were loading.
+  const latestFiles = useRef(files);
+  useEffect(() => {
+    latestFiles.current = files;
+  }, [files]);
+
   function add(incoming: File[]) {
-    const merged = addFiles(files, incoming);
+    const merged = addFiles(latestFiles.current, incoming);
+    latestFiles.current = merged.files;
     onFilesChange(merged.files);
     setNotices(merged.notices);
     setError(null);
@@ -156,7 +163,14 @@ export function UploadStep({ rubric, files, onFilesChange, onResult }: Props) {
           <p>
             {progress ? `Scored ${progress.done} of ${progress.total} resumes` : "Uploading and reading resumes…"}
           </p>
-          <div className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+          <div
+            role="progressbar"
+            aria-label="Analysis progress"
+            aria-valuemin={0}
+            aria-valuemax={progress?.total ?? 100}
+            aria-valuenow={progress?.done ?? 0}
+            className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+          >
             <div
               className="h-full bg-emerald-500 transition-all"
               style={{ width: progress ? `${(progress.done / Math.max(1, progress.total)) * 100}%` : "5%" }}

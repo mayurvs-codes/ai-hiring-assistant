@@ -152,6 +152,26 @@ describe("analyzeBatch behaviour", () => {
     expect(out.ranked).toHaveLength(11);
   });
 
+  test("stops calling the model once the request is aborted", async () => {
+    const { client, state } = counting(createMockClient());
+    const controller = new AbortController();
+    controller.abort();
+    const out = await analyzeBatch(client, rubric, parsed, { blind: false, signal: controller.signal });
+    expect(state.calls).toBe(0);
+    expect(out.ranked).toHaveLength(0);
+    expect(out.failed).toHaveLength(12);
+  });
+
+  test("flags a resume that was cut for length so a missing quote is not a mystery", async () => {
+    const long = parsed.map((p) =>
+      p.status === "ok" ? { ...p, text: p.text + "\n" + "Filler sentence about unrelated work. ".repeat(600) } : p,
+    );
+    const out = await analyzeBatch(createMockClient(), rubric, long, { blind: false });
+    expect(out.ranked.every((r) => r.profile.truncated === true)).toBe(true);
+    const short = await analyzeBatch(createMockClient(), rubric, parsed, { blind: false });
+    expect(short.ranked.some((r) => r.profile.truncated)).toBe(false);
+  });
+
   test("returns empty output for an empty batch", async () => {
     const out = await analyzeBatch(createMockClient(), rubric, [], { blind: false });
     expect(out).toEqual({ ranked: [], skipped: [], failed: [] });
